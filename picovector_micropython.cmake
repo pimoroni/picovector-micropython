@@ -94,8 +94,10 @@ endif()
 #    the core rasteriser-only default is 60 KB. 75 KB is also exactly 120 rows of
 #    a 320 wide pico3d depth strip, so a 320x240 surface bands as two equal
 #    halves, and it leaves SRAM some headroom.
+#  - plus 16 KB at the end for the neighbourhood brushes (PV_BRUSH_REGION_SIZE),
+#    so 76800 + 16384.
 target_compile_definitions(usermod_picovector INTERFACE
-  PV_WORKING_BUFFER_SIZE=76800
+  PV_WORKING_BUFFER_SIZE=93184
 )
 
 # NOTE: PV_GC_MANAGED is deliberately NOT set here. It is not an optional feature
