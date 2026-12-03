@@ -34,10 +34,9 @@ class surface:
          "surface; a palettised one is refused, since the engine writes pixels "
          "rather than indices.\n\n"
          "The depth buffer is always picovector's working buffer, which is on-chip "
-         "SRAM, so its size decides the banding: as many rows as fit make one "
-         "band, and the surface takes however many bands that leaves. At 320x240 "
-         "with the 80 KB buffer that is two bands of 128 rows. A surface that fits "
-         "whole is one band.")
+         "SRAM, so its size decides the banding: as few bands as fit, all the "
+         "same height. At 320x240 that is two bands of 120 rows. A surface that "
+         "fits whole is one band.")
 
     @property
     @cpp(get_raw="MP_OBJ_FROM_PTR(self->source)")

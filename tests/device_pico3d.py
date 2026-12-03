@@ -206,6 +206,10 @@ ok('a surface too tall for the buffer bands', banded.bands > 1,
    'got %d bands' % banded.bands)
 ok('its bands cover it', banded.bands * banded.band_rows >= 32
    and (banded.bands - 1) * banded.band_rows < 32)
+_even = pico3d.surface(image(BAND_W, banded.band_rows + 1))
+ok('its bands are the same height', _even.bands * _even.band_rows - _even.height < _even.bands,
+   'got %d bands of %d rows' % (_even.bands, _even.band_rows))
+del _even
 raises('bands is not an argument',
        lambda: pico3d.surface(image(8, 8), bands=4), TypeError)
 

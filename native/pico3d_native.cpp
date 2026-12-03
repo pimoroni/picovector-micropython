@@ -230,8 +230,8 @@ extern "C" {
   // The depth buffer is always picovector's working buffer: on-chip SRAM, and
   // idle while a 3D pass runs. The heap is PSRAM, where a depth buffer read and
   // written for every pixel stepped over is ruinous. So the pool's size decides
-  // how the surface bands - as many rows as fit make one band, and the surface
-  // takes however many bands that leaves. A surface that fits whole is one band.
+  // how the surface bands - as few bands as fit, all the same height. A surface
+  // that fits whole is one band.
   static void surface_size_bands(surface_obj_t *self) {
     int fit = (int)(working_buffer_size / ((size_t)self->w * sizeof(uint16_t)));
     if (fit < 1) {
@@ -239,8 +239,8 @@ extern "C" {
                         MP_ERROR_TEXT("a %d px wide surface needs %d bytes a depth row, have %d"),
                         self->w, (int)(self->w * sizeof(uint16_t)), (int)working_buffer_size);
     }
-    self->band_rows = fit < self->h ? fit : self->h;
-    self->bands = (self->h + self->band_rows - 1) / self->band_rows;
+    self->bands = (self->h + fit - 1) / fit;
+    self->band_rows = (self->h + self->bands - 1) / self->bands;
     self->depth = (uint16_t *)PicoVector_working_buffer;
   }
 
@@ -323,7 +323,7 @@ extern "C" {
     pv::metric_scope _pvm(PV_M_surface_clear_depth);
 #endif
     uint16_t value = n_args > 1 ? (uint16_t)mp_obj_get_int(args[1]) : 0xFFFF;
-    // band_rows rows, not h: on a banded surface that is the whole buffer, and
+    // band_rows rows, not h: on a banded surface that is the whole depth strip, and
     // draw() clears each band for itself anyway.
     pico3d_target_t t{};
     t.depth = self->depth;

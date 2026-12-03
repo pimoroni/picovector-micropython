@@ -336,7 +336,7 @@ class surface:
     def __init__(self, image) -> None:
         """Wrap an RGBA image as a render target. The image is held alive by the surface; a palettised one is refused, since the engine writes pixels rather than indices.
 
-        The depth buffer is always picovector's working buffer, which is on-chip SRAM, so its size decides the banding: as many rows as fit make one band, and the surface takes however many bands that leaves. At 320x240 with the 80 KB buffer that is two bands of 128 rows. A surface that fits whole is one band.
+        The depth buffer is always picovector's working buffer, which is on-chip SRAM, so its size decides the banding: as few bands as fit, all the same height. At 320x240 that is two bands of 120 rows. A surface that fits whole is one band.
         """
         ...
     @property
