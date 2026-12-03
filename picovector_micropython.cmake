@@ -2,7 +2,7 @@
 #
 # Wires the generated bindings (the `picovector` and `pico3d` modules) plus the
 # PNG/JPEG decoders into the firmware, and configures the core picovector library
-# for RP2 MicroPython: rasterise on core1 (PV_DUAL_CORE), enlarge the shared
+# for RP2 MicroPython: rasterise on core1 (PV_DUAL_CORE), size the shared
 # working buffer to fit PNGDEC/JPEGDEC decode state, and expose optional
 # metrics/profiling.
 
@@ -90,10 +90,10 @@ if(PV_HARDWARE_INTERP)
 endif()
 
 # Badge configuration of the core library:
-#  - enlarge the shared working buffer to also fit PNGDEC/JPEGDEC decode state;
-#    the core rasteriser-only default is 60 KB. 75 KB is also exactly 120 rows of
-#    a 320 wide pico3d depth strip, so a 320x240 surface bands as two equal
-#    halves, and it leaves SRAM some headroom.
+#  - size the shared working buffer to fit PNGDEC/JPEGDEC decode state in 75 KB,
+#    below the core default of 96 KB to leave SRAM some headroom. 75 KB is also
+#    exactly 120 rows of a 320 wide pico3d depth strip, so a 320x240 surface
+#    bands as two 120 row halves and the strip stays clear of the brush region.
 #  - plus 16 KB at the end for the neighbourhood brushes (PV_BRUSH_REGION_SIZE),
 #    so 76800 + 16384.
 target_compile_definitions(usermod_picovector INTERFACE
