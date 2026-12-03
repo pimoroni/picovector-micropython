@@ -11,6 +11,17 @@ extern "C" {
 #include "py/runtime.h"
 }
 
+static inline void *mp_malloc_pointer_free(size_t num_bytes)
+{
+#if defined(MICROPY_GC_ENABLE_CONTAINS_NO_GC_POINTERS) && MICROPY_GC_ENABLE_CONTAINS_NO_GC_POINTERS
+    return m_malloc_with_no_gc_pointers(num_bytes);
+#elif defined(MICROPY_GC_NO_SCAN) && MICROPY_GC_NO_SCAN
+    return m_malloc_no_scan(num_bytes);
+#else
+    return m_malloc(num_bytes);
+#endif
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // no-scan eligibility
 //
@@ -54,7 +65,7 @@ struct MPAllocator
     {
         void *p;
         if constexpr (mp_no_scan<T>::value) {
-            p = m_malloc_no_scan(n * sizeof(T));   // pointer-free data
+            p = mp_malloc_pointer_free(n * sizeof(T));   // pointer-free data
         } else {
             p = m_malloc(n * sizeof(T));           // may hold GC pointers → scan
         }

@@ -21,7 +21,7 @@ extern "C" {
   // pointer-free; the scanned obj holds it alive.
   static char *dup_path(const char *path) {
     size_t n = strlen(path);
-    char *p = (char *)m_malloc_no_scan(n + 1);
+    char *p = (char *)mp_malloc_pointer_free(n + 1);
     memcpy(p, path, n + 1);
     return p;
   }

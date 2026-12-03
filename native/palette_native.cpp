@@ -56,7 +56,7 @@ extern "C" {
     palette_obj_t *self = mp_obj_malloc(palette_obj_t, type);
     self->source = nullptr;
     self->count = (uint16_t)n;
-    self->entries = (uint32_t *)m_malloc_no_scan(n * sizeof(uint32_t));
+    self->entries = (uint32_t *)mp_malloc_pointer_free(n * sizeof(uint32_t));
     for(size_t i = 0; i < n; i++) self->entries[i] = color_arg(items[i]);
     return MP_OBJ_FROM_PTR(self);
   }

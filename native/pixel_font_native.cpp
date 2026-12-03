@@ -20,7 +20,7 @@ extern "C" {
         mp_obj_malloc(pixel_font_obj_t, &type_pixel_font);
 
     size_t plen = strlen(path);
-    result->path = (char *)m_malloc_no_scan(plen + 1);
+    result->path = (char *)mp_malloc_pointer_free(plen + 1);
     memcpy(result->path, path, plen + 1);
 
     int error;
@@ -40,7 +40,7 @@ extern "C" {
     // glyph table (codepoint+width) and raw pixel data are pointer-free, so
     // their buffers need no GC scanning.
     result->glyph_buffer_size = sizeof(pixel_font_glyph_t) * glyph_count;
-    result->glyph_buffer = (uint8_t *)m_malloc_no_scan(result->glyph_buffer_size);
+    result->glyph_buffer = (uint8_t *)mp_malloc_pointer_free(result->glyph_buffer_size);
     result->glyph_data_buffer_size = 0;
     result->glyph_data_buffer = NULL;
     if (!result->glyph_buffer) {
@@ -64,7 +64,7 @@ extern "C" {
       glyph_data = (const uint8_t *)mapped.buf + glyph_data_offset;
     } else {
       result->glyph_data_buffer_size = glyph_data_total;
-      result->glyph_data_buffer = (uint8_t *)m_malloc_no_scan(result->glyph_data_buffer_size);
+      result->glyph_data_buffer = (uint8_t *)mp_malloc_pointer_free(result->glyph_data_buffer_size);
       if (!result->glyph_data_buffer) {
         mp_raise_msg_varg(&mp_type_OSError,
                           MP_ERROR_TEXT("couldn't allocate buffer for font data"));

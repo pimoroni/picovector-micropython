@@ -126,7 +126,7 @@ extern "C" {
       // int16 positions halve what the transform re-reads from PSRAM every
       // frame. The buffer sits in the mesh object's shadow (no_scan is fine:
       // the object's own positions_q pointer keeps it reachable).
-      int16_t *q = (int16_t *)m_malloc_no_scan(sizeof(int16_t) * 3 * m.vertex_count);
+      int16_t *q = (int16_t *)mp_malloc_pointer_free(sizeof(int16_t) * 3 * m.vertex_count);
       pico3d_mesh_quantise(&m, q);
     }
     return MP_OBJ_FROM_PTR(self);
@@ -405,9 +405,9 @@ extern "C" {
     // against earlier render() calls - that needs a scene holding all of them.
     uint32_t nt = mesh->mesh.triangle_count;
     if (nt > self->tri_cap) {
-      self->tri_ys = (int16_t *)m_malloc_no_scan(sizeof(int16_t) * 2 * nt);
-      self->tri_bin = (uint16_t *)m_malloc_no_scan(sizeof(uint16_t) * nt);
-      self->tri_bin1 = (uint16_t *)m_malloc_no_scan(sizeof(uint16_t) * nt);
+      self->tri_ys = (int16_t *)mp_malloc_pointer_free(sizeof(int16_t) * 2 * nt);
+      self->tri_bin = (uint16_t *)mp_malloc_pointer_free(sizeof(uint16_t) * nt);
+      self->tri_bin1 = (uint16_t *)mp_malloc_pointer_free(sizeof(uint16_t) * nt);
       self->tri_cap = nt;
     }
     pico3d_sub_t sub;
@@ -564,11 +564,11 @@ extern "C" {
     if (!pooled) {
       // the heap arrays hold no pointers, so keeping them out of the GC's
       // reach saves scanning them every pass
-      sc.verts = (pico3d_vcache_t *)m_malloc_no_scan(sizeof(pico3d_vcache_t) * sc.vert_cap);
-      sc.ys    = (int16_t *)m_malloc_no_scan(sizeof(int16_t) * 2 * sc.tri_cap);
-      sc.bin   = (uint16_t *)m_malloc_no_scan(sizeof(uint16_t) * sc.bin_cap);
+      sc.verts = (pico3d_vcache_t *)mp_malloc_pointer_free(sizeof(pico3d_vcache_t) * sc.vert_cap);
+      sc.ys    = (int16_t *)mp_malloc_pointer_free(sizeof(int16_t) * 2 * sc.tri_cap);
+      sc.bin   = (uint16_t *)mp_malloc_pointer_free(sizeof(uint16_t) * sc.bin_cap);
       // core1's own bin, so the two cores can take a band's halves apart
-      sc.bin1  = (uint16_t *)m_malloc_no_scan(sizeof(uint16_t) * sc.bin_cap);
+      sc.bin1  = (uint16_t *)mp_malloc_pointer_free(sizeof(uint16_t) * sc.bin_cap);
     }
     self->refs = m_new(mp_obj_t, sc.sub_cap * 3);
     for (uint32_t i = 0; i < sc.sub_cap * 3; i++) self->refs[i] = mp_const_none;

@@ -107,7 +107,7 @@ extern "C" {
         scratch->restore = (uint8_t *)(PicoVector_working_buffer + used);
         scratch->restore_size = spare;
       } else {
-        scratch->restore = (uint8_t *)m_malloc_no_scan(info.restore_bytes);
+        scratch->restore = (uint8_t *)mp_malloc_pointer_free(info.restore_bytes);
         scratch->restore_size = info.restore_bytes;
       }
     }

@@ -102,7 +102,7 @@ Boxed values are kept lean and GC-safe:
   pointer indirection and no `new`-allocated `color_t` leaking off the GC heap.
 * The `std::vector` allocator (`runtime/mp_allocator.hpp`) routes backing
   buffers by element type via the **fail-safe** `mp_no_scan<T>` trait: provably
-  pointer-free elements skip GC scanning (`m_malloc_no_scan`), everything else is
+  pointer-free elements skip GC scanning (`mp_malloc_pointer_free`), everything else is
   scanned (`m_malloc`). "Provably pointer-free" is `is_arithmetic || is_enum`
   (so `uint32_t` palettes/LUTs are automatic), plus audited POD aggregates that
   opt in with `MP_POINTER_FREE(T)` (currently `vec2_t`). It deliberately does
@@ -110,7 +110,7 @@ Boxed values are kept lean and GC-safe:
   pointer-bearing PODs and would route them to no-scan — letting the GC free the
   pointee. So `vector<path_t>` (which embeds a nested `std::vector` pointer)
   stays scanned, and the GC can't free a shape's point buffers out from under
-  it. Pointer-free font/pixel-font glyph buffers also use `m_malloc_no_scan`.
+  it. Pointer-free font/pixel-font glyph buffers also use `mp_malloc_pointer_free`.
 
 The MicroPython config — [`picovector.config.hpp`](picovector.config.hpp) — is
 what points the core library's allocators at MicroPython's heap (`PV_MALLOC` →
